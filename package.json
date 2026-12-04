@@ -1,6 +1,6 @@
 {
   "name": "@stuebersystems/graffiti-datetime-format",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Small, framework-independent localized date, time and duration formatting utilities.",
   "type": "module",
   "license": "MIT",
