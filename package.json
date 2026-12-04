@@ -1,0 +1,62 @@
+{
+  "name": "@stuebersystems/graffiti-datetime-format",
+  "version": "0.1.0",
+  "description": "Small, framework-independent localized date, time and duration formatting utilities.",
+  "type": "module",
+  "license": "MIT",
+  "author": "STÜBER SYSTEMS GmbH",
+  "homepage": "https://github.com/graffiti-ds/graffiti.datetime-format",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/graffiti-ds/graffiti.datetime-format.git"
+  },
+  "bugs": {
+    "url": "https://github.com/graffiti-ds/graffiti.datetime-format/issues"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "check": "npm run typecheck && npm run build && npm run test:compiled && npm run test:package",
+    "clean": "node scripts/clean.mjs",
+    "playground": "npm run build && node scripts/serve-playground.mjs",
+    "prepack": "npm run build && npm run test:package",
+    "test": "npm run build && npm run test:compiled",
+    "test:compiled": "node --test tests/*.test.mjs",
+    "test:package": "node scripts/verify-package.mjs",
+    "test:temporal": "npm run build && node --test tests/temporal.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "typescript": "6.0.3"
+  },
+  "keywords": [
+    "graffiti",
+    "datetime",
+    "intl",
+    "temporal",
+    "localization",
+    "formatting"
+  ]
+}

@@ -1,0 +1,165 @@
+pool:
+  vmImage: "ubuntu-latest"
+
+variables:
+  - group: "github-config"
+  - group: "npm-package-config"
+  - group: "azure-artifacts-config"
+  - name: "npm.version"
+    value: "12.2.3"
+  - name: "github.repository"
+    value: "https://github.com/graffiti-ds/graffiti.datetime-format.git"
+
+stages:
+  - stage: Test
+    displayName: "Verify package"
+    jobs:
+      - job: Test
+        pool:
+          vmImage: "$(agent.image)"
+        strategy:
+          matrix:
+            LinuxNode22:
+              agent.image: "ubuntu-latest"
+              node.version: "22.x"
+            LinuxNode24:
+              agent.image: "ubuntu-latest"
+              node.version: "24.x"
+            LinuxNode26:
+              agent.image: "ubuntu-latest"
+              node.version: "26.x"
+            WindowsNode22:
+              agent.image: "windows-latest"
+              node.version: "22.x"
+            WindowsNode24:
+              agent.image: "windows-latest"
+              node.version: "24.x"
+            WindowsNode26:
+              agent.image: "windows-latest"
+              node.version: "26.x"
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - task: UseNode@1
+            displayName: "Install Node.js"
+            inputs:
+              version: "$(node.version)"
+          - script: npm install --global npm@$(npm.version)
+            displayName: "Install npm $(npm.version)"
+          - script: npm ci
+            displayName: "Install locked dependencies"
+          - script: npm run check
+            displayName: "Verify library and npm package"
+
+  - stage: DeployToPublic
+    displayName: "Deploy to npm"
+    dependsOn: Test
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: Deploy
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - task: UseNode@1
+            displayName: "Install Node.js"
+            inputs:
+              version: "24.x"
+          - script: npm install --global npm@$(npm.version)
+            displayName: "Install npm $(npm.version)"
+          - script: npm ci
+            displayName: "Install locked dependencies"
+          - script: npm run check
+            displayName: "Build and verify release package"
+          - task: PowerShell@2
+            displayName: "Push to GitHub"
+            env:
+              PAT: $(PAT)
+              GITHUB_REPOSITORY: $(github.repository)
+            inputs:
+              targetType: inline
+              pwsh: true
+              script: |
+                $ErrorActionPreference = 'Stop'
+
+                # Pass credentials through an environment-backed Git configuration
+                $credentials = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("x-access-token:$env:PAT"))
+                $env:GITHUB_AUTH_HEADER = "Authorization: Basic $credentials"
+
+                # A normal push rejects non-fast-forward updates. No force push.
+                try {
+                  git --config-env=http.extraHeader=GITHUB_AUTH_HEADER push --tags $env:GITHUB_REPOSITORY HEAD:refs/heads/main
+                  if ($LASTEXITCODE -ne 0) { throw "GitHub push failed ($LASTEXITCODE)." }
+                }
+                finally {
+                  Remove-Item Env:GITHUB_AUTH_HEADER -ErrorAction SilentlyContinue
+                }
+          - task: PowerShell@2
+            displayName: "Publish to npm Registry"
+            env:
+              NPM_TOKEN: $(NPM_TOKEN)
+            inputs:
+              targetType: inline
+              pwsh: true
+              script: |
+                $ErrorActionPreference = 'Stop'
+                $config = Join-Path $env:AGENT_TEMPDIRECTORY 'graffiti-public.npmrc'
+
+                try {
+                  # npm expands the token from the environment; the file contains no secret.
+                  '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' | Set-Content -Path $config -Encoding utf8
+
+                  # The package has already been built and verified above.
+                  npm publish --access public --registry https://registry.npmjs.org/ --userconfig $config --ignore-scripts
+                  if ($LASTEXITCODE -ne 0) { throw "npm publish failed ($LASTEXITCODE)." }
+                }
+                finally {
+                  Remove-Item $config -ErrorAction SilentlyContinue
+                }
+
+  - stage: DeployToDevelop
+    displayName: "Deploy to Azure Artifacts"
+    dependsOn: Test
+    condition: and(succeeded(), startsWith(variables['Build.SourceBranch'], 'refs/heads/features/'))
+    jobs:
+      - job: Deploy
+        steps:
+          - checkout: self
+            fetchDepth: 0
+          - task: UseNode@1
+            displayName: "Install Node.js"
+            inputs:
+              version: "24.x"
+          - script: npm install --global npm@$(npm.version)
+            displayName: "Install npm $(npm.version)"
+          - script: npm ci
+            displayName: "Install locked dependencies"
+          - script: npm run check
+            displayName: "Build and verify development package"
+          - task: PowerShell@2
+            displayName: "Create Azure Artifacts npm configuration"
+            env:
+              AZA_REGISTRY_URL: $(AZA_REGISTRY_URL)
+            inputs:
+              targetType: inline
+              pwsh: true
+              script: |
+                $ErrorActionPreference = 'Stop'
+                $config = Join-Path $env:AGENT_TEMPDIRECTORY 'graffiti-azure.npmrc'
+                "registry=$env:AZA_REGISTRY_URL" | Set-Content -Path $config -Encoding utf8
+          - task: npmAuthenticate@0   
+            displayName: "Authenticate Azure Artifacts npm feed"
+            inputs:
+              workingFile: "$(Agent.TempDirectory)/graffiti-azure.npmrc"
+          - script: npm publish --ignore-scripts
+            displayName: "Publish to Azure Artifacts"
+            env:
+              NPM_CONFIG_USERCONFIG: $(Agent.TempDirectory)/graffiti-azure.npmrc
+              NPM_CONFIG_REGISTRY: $(AZA_REGISTRY_URL)
+          - task: PowerShell@2
+            displayName: "Remove temporary npm configuration"
+            condition: always()
+            inputs:
+              targetType: inline
+              pwsh: true
+              script: |
+                Remove-Item (Join-Path $env:AGENT_TEMPDIRECTORY 'graffiti-azure.npmrc') -ErrorAction SilentlyContinue
