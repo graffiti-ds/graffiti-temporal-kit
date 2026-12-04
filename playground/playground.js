@@ -6,11 +6,7 @@
  * diagnostics help identify native Intl and Temporal support.
  */
 
-import {
-  createDateTimeFormatter,
-  getRuntimeCapabilities,
-  getLocaleCapabilities,
-} from "../dist/index.js";
+import { createDateTimeFormatter, getRuntimeCapabilities, getLocaleCapabilities } from "../dist/index.js";
 
 /**
  * Playground settings form.
@@ -36,10 +32,7 @@ const status = document.getElementById("status");
 /**
  * Initial named form values used by the reset action.
  */
-const initial = [...new FormData(form)].map(([key, value]) => [
-  key,
-  String(value),
-]);
+const initial = [...new FormData(form)].map(([key, value]) => [key, String(value)]);
 
 /**
  * Reads the current form values and renders all formatter examples.
@@ -51,13 +44,11 @@ function render() {
   const data = Object.fromEntries(new FormData(form));
   // Current uses the browser language preference, not the page language.
   const locale =
-    data.locale === "current"
-      ? navigator.language || Intl.DateTimeFormat().resolvedOptions().locale
-      : data.locale;
+    data.locale === "current" ? navigator.language || Intl.DateTimeFormat().resolvedOptions().locale : data.locale;
   const options = {
     locale,
     timeZone: data.timeZone,
-    hourCycle: data.hourCycle,
+    hourCycle: data.hourCycle
   };
   const dateOpts = { style: data.dateStyle };
   const now = data.now;
@@ -66,11 +57,11 @@ function render() {
     style: data.relativeStyle,
     rounding: data.rounding,
     numeric: data.numeric,
-    justNowThreshold: 10,
+    justNowThreshold: 10
   };
   const durationOpts = {
     style: data.durationStyle,
-    maxUnits: Number(data.maxUnits),
+    maxUnits: Number(data.maxUnits)
   };
   const f = createDateTimeFormatter(options);
   const dateStartTime = `${data.dateStart}T${data.timeStart}`;
@@ -93,11 +84,11 @@ function render() {
       "dateTimeRange",
       () =>
         f.dateTimeRange(dateStartTime, dateEndTime, {
-          dateStyle: data.dateStyle,
-        }),
+          dateStyle: data.dateStyle
+        })
     ],
     ["duration", () => f.duration(Number(data.duration), durationOpts)],
-    ["elapsedTime", () => f.elapsedTime(Number(data.duration))],
+    ["elapsedTime", () => f.elapsedTime(Number(data.duration), { hours: data.elapsedHours })],
     ["countdown", () => f.countdown(data.value, { ...durationOpts, now })],
     ["month", () => f.month(data.value)],
     ["weekday", () => f.weekday(data.value)],
@@ -108,11 +99,8 @@ function render() {
     ["age", () => f.age(data.birth, { now })],
     [
       "nextRefreshAt",
-      () =>
-        f
-          .nextRefreshAt(data.value, { ...r, kind: "relative" })
-          ?.toISOString() ?? "No refresh required",
-    ],
+      () => f.nextRefreshAt(data.value, { ...r, kind: "relative" })?.toISOString() ?? "No refresh required"
+    ]
   ];
 
   results.replaceChildren();
@@ -135,8 +123,7 @@ function render() {
     try {
       output.textContent = calculate();
     } catch (error) {
-      output.textContent =
-        error instanceof Error ? error.message : String(error);
+      output.textContent = error instanceof Error ? error.message : String(error);
       output.classList.add("error");
       errors++;
     }
@@ -148,10 +135,10 @@ function render() {
   document.getElementById("capabilities").textContent = JSON.stringify(
     {
       runtime: getRuntimeCapabilities(),
-      locale: getLocaleCapabilities(locale),
+      locale: getLocaleCapabilities(locale)
     },
     null,
-    2,
+    2
   );
 
   status.textContent = errors

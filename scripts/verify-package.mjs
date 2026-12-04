@@ -50,16 +50,10 @@ const pkg = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
  */
 
 assert.equal(pkg.name, "@stuebersystems/graffiti-datetime-format");
-assert.match(
-  pkg.version,
-  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/,
-);
+assert.match(pkg.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/);
 assert.equal(pkg.license, "MIT");
 assert.equal(pkg.type, "module");
-assert.match(
-  await readFile(new URL("LICENSE", root), "utf8"),
-  /^MIT License\r?\n/,
-);
+assert.match(await readFile(new URL("LICENSE", root), "utf8"), /^MIT License\r?\n/);
 
 /*
  * Dependency and tree-shaking requirements
@@ -69,11 +63,7 @@ assert.match(
  */
 
 assert.equal(pkg.sideEffects, false);
-assert.deepEqual(
-  pkg.dependencies ?? {},
-  {},
-  "DateTimeFormat must have no runtime dependencies.",
-);
+assert.deepEqual(pkg.dependencies ?? {}, {}, "DateTimeFormat must have no runtime dependencies.");
 
 /*
  * Required package files
@@ -82,12 +72,7 @@ assert.deepEqual(
  * exist and are not empty.
  */
 
-for (const path of [
-  "dist/index.js",
-  "dist/index.d.ts",
-  "LICENSE",
-  "README.md",
-]) {
+for (const path of ["dist/index.js", "dist/index.d.ts", "LICENSE", "README.md"]) {
   assert.ok((await stat(new URL(path, root))).size > 0, `missing ${path}`);
 }
 
@@ -125,7 +110,7 @@ for (const name of [
   "getNextRefreshAt",
   "createDateTimeFormatter",
   "getRuntimeCapabilities",
-  "getLocaleCapabilities",
+  "getLocaleCapabilities"
 ]) {
   assert.equal(typeof api[name], "function", `public export ${name}`);
 }
@@ -147,9 +132,9 @@ const consumer = execFileSync(
     "--input-type=module",
     "-e",
     `import { createDateTimeFormatter } from '@stuebersystems/graffiti-datetime-format';
-   if (createDateTimeFormatter({locale:'de-DE',timeZone:'UTC'}).date('2026-12-03') !== '3. Dezember 2026') process.exit(1);`,
+   if (createDateTimeFormatter({locale:'de-DE',timeZone:'UTC'}).date('2026-12-03') !== '3. Dezember 2026') process.exit(1);`
   ],
-  { cwd: root, encoding: "utf8" },
+  { cwd: root, encoding: "utf8" }
 );
 
 assert.equal(consumer, "");
@@ -176,7 +161,7 @@ function npm(args, cwd = root) {
   }
   return execFileSync(process.execPath, [cli, ...args], {
     cwd,
-    encoding: "utf8",
+    encoding: "utf8"
   });
 }
 
@@ -192,17 +177,10 @@ function npm(args, cwd = root) {
  * @throws If the requested package cannot be found in the output.
  */
 function getPackedPackage(output, packageName) {
-  const entries = Array.isArray(output)
-    ? output
-    : output && typeof output === "object"
-      ? Object.values(output)
-      : [];
+  const entries = Array.isArray(output) ? output : output && typeof output === "object" ? Object.values(output) : [];
   const entry = entries.find((item) => item?.name === packageName);
 
-  assert.ok(
-    entry,
-    `Unexpected npm pack output for ${packageName}: ${JSON.stringify(output)}`,
-  );
+  assert.ok(entry, `Unexpected npm pack output for ${packageName}: ${JSON.stringify(output)}`);
   return entry;
 }
 
@@ -215,15 +193,9 @@ function getPackedPackage(output, packageName) {
  * disabled because the library has already been built and no additional build steps are required.
  */
 
-const dryRun = getPackedPackage(
-  JSON.parse(npm(["pack", "--dry-run", "--json", "--ignore-scripts"])),
-  pkg.name,
-);
+const dryRun = getPackedPackage(JSON.parse(npm(["pack", "--dry-run", "--json", "--ignore-scripts"])), pkg.name);
 
-assert.ok(
-  Array.isArray(dryRun.files),
-  "npm pack dry run must report package files.",
-);
+assert.ok(Array.isArray(dryRun.files), "npm pack dry run must report package files.");
 const names = dryRun.files.map((file) => file.path);
 
 /*
@@ -251,8 +223,8 @@ assert.ok(
       name.startsWith("tests/") ||
       name.startsWith("playground/") ||
       name.startsWith("src/") ||
-      name.startsWith("scripts/"),
-  ),
+      name.startsWith("scripts/")
+  )
 );
 
 /*
@@ -280,15 +252,13 @@ try {
    */
 
   const packed = getPackedPackage(
-    JSON.parse(
-      npm(["pack", "--json", "--ignore-scripts", "--pack-destination", temp]),
-    ),
-    pkg.name,
+    JSON.parse(npm(["pack", "--json", "--ignore-scripts", "--pack-destination", temp])),
+    pkg.name
   );
 
   assert.ok(
     typeof packed.filename === "string" && packed.filename.length > 0,
-    "npm pack must report a tarball filename.",
+    "npm pack must report a tarball filename."
   );
 
   const tarball = join(temp, packed.filename);
@@ -307,22 +277,9 @@ try {
    * verification.
    */
 
-  await writeFile(
-    join(temp, "package.json"),
-    JSON.stringify({ private: true, type: "module" }),
-  );
+  await writeFile(join(temp, "package.json"), JSON.stringify({ private: true, type: "module" }));
 
-  npm(
-    [
-      "install",
-      "--offline",
-      "--ignore-scripts",
-      "--no-audit",
-      "--no-fund",
-      tarball,
-    ],
-    temp,
-  );
+  npm(["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", tarball], temp);
 
   /*
    * Verify JavaScript compatibility
@@ -338,6 +295,8 @@ try {
     import { createDateTimeFormatter } from '${pkg.name}';
     const f = createDateTimeFormatter({locale:'de-DE',timeZone:'UTC'});
     if (f.date('2026-12-03') !== '3. Dezember 2026') throw new Error('Unexpected date');
+    if (f.elapsedTime(125_000) !== '2:05') throw new Error('Unexpected compact elapsed time');
+    if (f.elapsedTime(125_000, { hours: '2-digit' }) !== '00:02:05') throw new Error('Unexpected padded elapsed time');
   `;
 
   await writeFile(join(temp, "consumer.mjs"), example);
@@ -358,7 +317,12 @@ try {
     example +
       `
       const result: string = f.date({year: 2026, month: 12, day: 3});
-      `,
+      const elapsed: string = f.elapsedTime(125_000, { hours: 'numeric' });
+      // @ts-expect-error Unsupported hours policy.
+      f.elapsedTime(125_000, { hours: 'always' });
+      // @ts-expect-error Removed option.
+      f.elapsedTime(125_000, { padHours: true });
+      `
   );
 
   /*
@@ -369,8 +333,7 @@ try {
    * compatibility testing.
    */
 
-  const compiler =
-    process.env.DTF_TEST_TSC || require.resolve("typescript/bin/tsc");
+  const compiler = process.env.DTF_TEST_TSC || require.resolve("typescript/bin/tsc");
 
   /*
    * Type-check the consumer application using strict TypeScript settings and Node.js-compatible
@@ -383,17 +346,8 @@ try {
 
   execFileSync(
     process.execPath,
-    [
-      compiler,
-      "--noEmit",
-      "--strict",
-      "--module",
-      "NodeNext",
-      "--target",
-      "ES2022",
-      "consumer.ts",
-    ],
-    { cwd: temp, stdio: "inherit" },
+    [compiler, "--noEmit", "--strict", "--module", "NodeNext", "--target", "ES2022", "consumer.ts"],
+    { cwd: temp, stdio: "inherit" }
   );
 } finally {
   /*
@@ -415,5 +369,5 @@ try {
  */
 
 console.log(
-  `Package verified: ${Object.keys(api).length} named runtime exports, ${names.length} packed files, ${packedSize} compressed bytes.`,
+  `Package verified: ${Object.keys(api).length} named runtime exports, ${names.length} packed files, ${packedSize} compressed bytes.`
 );

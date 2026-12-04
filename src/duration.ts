@@ -35,7 +35,7 @@ import {
   NANOSECONDS_PER_HOUR,
   NANOSECONDS_PER_DAY,
   NANOSECONDS_PER_WEEK,
-  MAX_DURATION_NANOSECONDS,
+  MAX_DURATION_NANOSECONDS
 } from "./internal/constants.js";
 import type {
   CountdownOptions,
@@ -44,14 +44,10 @@ import type {
   DurationInput,
   DurationUnit,
   ElapsedTimeOptions,
-  InstantInput,
+  InstantInput
 } from "./types.js";
 import { durationFields, durationKeys, toInstantMs } from "./internal/input.js";
-import {
-  durationFormatter,
-  listFormatter,
-  numberFormatter,
-} from "./internal/intl.js";
+import { durationFormatter, listFormatter, numberFormatter } from "./internal/intl.js";
 
 /*
  * Fixed-width duration conversion factors
@@ -74,7 +70,7 @@ const NANOSECONDS_PER_UNIT: Partial<Record<DurationUnit, bigint>> = {
   seconds: NANOSECONDS_PER_SECOND,
   milliseconds: NANOSECONDS_PER_MILLISECOND,
   microseconds: NANOSECONDS_PER_MICROSECOND,
-  nanoseconds: 1n,
+  nanoseconds: 1n
 };
 
 /**
@@ -128,15 +124,7 @@ function normalizeDuration(value: DurationInput): Required<DurationFields> {
    * fixed-width representation.
    */
 
-  const subtotal = [
-    "days",
-    "hours",
-    "minutes",
-    "seconds",
-    "milliseconds",
-    "microseconds",
-    "nanoseconds",
-  ] as const;
+  const subtotal = ["days", "hours", "minutes", "seconds", "milliseconds", "microseconds", "nanoseconds"] as const;
 
   /*
    * Calculate the absolute duration in nanoseconds.
@@ -145,21 +133,14 @@ function normalizeDuration(value: DurationInput): Required<DurationFields> {
    * original sign is restored when writing the normalized fields.
    */
 
-  let remaining = subtotal.reduce(
-    (sum, key) =>
-      sum + BigInt(Math.abs(fields[key])) * NANOSECONDS_PER_UNIT[key]!,
-    0n,
-  );
+  let remaining = subtotal.reduce((sum, key) => sum + BigInt(Math.abs(fields[key])) * NANOSECONDS_PER_UNIT[key]!, 0n);
 
   /*
    * Reject durations outside the supported numeric range before converting normalized components
    * back to numbers.
    */
 
-  if (
-    remaining + BigInt(Math.abs(fields.weeks)) * NANOSECONDS_PER_WEEK >
-    MAX_DURATION_NANOSECONDS
-  ) {
+  if (remaining + BigInt(Math.abs(fields.weeks)) * NANOSECONDS_PER_WEEK > MAX_DURATION_NANOSECONDS) {
     throw new RangeError("Duration exceeds supported safe millisecond range");
   }
 
@@ -201,10 +182,7 @@ function normalizeDuration(value: DurationInput): Required<DurationFields> {
  * @returns A complete duration record with excluded units set to zero.
  * @throws {RangeError} If maxUnits or smallestUnit is invalid.
  */
-function selectDurationUnits(
-  value: DurationInput,
-  options: DurationFormatOptions,
-): Required<DurationFields> {
+function selectDurationUnits(value: DurationInput, options: DurationFormatOptions): Required<DurationFields> {
   const fields = normalizeDuration(value);
 
   /*
@@ -228,9 +206,7 @@ function selectDurationUnits(
    * If no minimum unit is configured, nanosecond precision remains available.
    */
 
-  const smallest = options.smallestUnit
-    ? durationKeys.indexOf(options.smallestUnit)
-    : durationKeys.length - 1;
+  const smallest = options.smallestUnit ? durationKeys.indexOf(options.smallestUnit) : durationKeys.length - 1;
 
   if (smallest < 0) {
     throw new RangeError("Invalid smallestUnit");
@@ -276,7 +252,7 @@ const SINGULAR_UNIT_NAMES: Record<DurationUnit, string> = {
   seconds: "second",
   milliseconds: "millisecond",
   microseconds: "microsecond",
-  nanoseconds: "nanosecond",
+  nanoseconds: "nanosecond"
 };
 
 /**
@@ -332,10 +308,7 @@ const SINGULAR_UNIT_NAMES: Record<DurationUnit, string> = {
  * // "2 hours"
  * ```
  */
-export function formatDuration(
-  value: DurationInput,
-  options: DurationFormatOptions = {},
-): string {
+export function formatDuration(value: DurationInput, options: DurationFormatOptions = {}): string {
   /*
    * Normalize the duration and select the components permitted by the formatting configuration.
    */
@@ -378,8 +351,8 @@ export function formatDuration(
       numberFormatter(options, {
         style: "unit",
         unit: SINGULAR_UNIT_NAMES[unit],
-        unitDisplay: style,
-      }).format(Math.abs(duration[unit])),
+        unitDisplay: style
+      }).format(Math.abs(duration[unit]))
     );
   }
 
@@ -399,8 +372,8 @@ export function formatDuration(
       numberFormatter(options, {
         style: "unit",
         unit: SINGULAR_UNIT_NAMES[unit],
-        unitDisplay: style,
-      }).format(0),
+        unitDisplay: style
+      }).format(0)
     );
   }
 
@@ -442,9 +415,7 @@ function toDurationNanoseconds(value: DurationInput): bigint {
    */
 
   if (fields.years !== 0 || fields.months !== 0) {
-    throw new RangeError(
-      "Calendar months/years cannot be converted to an elapsed duration without a reference date",
-    );
+    throw new RangeError("Calendar months/years cannot be converted to an elapsed duration without a reference date");
   }
 
   /*
@@ -452,9 +423,8 @@ function toDurationNanoseconds(value: DurationInput): bigint {
    */
 
   const sum = durationKeys.reduce(
-    (result, key) =>
-      result + BigInt(fields[key]) * (NANOSECONDS_PER_UNIT[key] ?? 0n),
-    0n,
+    (result, key) => result + BigInt(fields[key]) * (NANOSECONDS_PER_UNIT[key] ?? 0n),
+    0n
   );
 
   /*
@@ -471,12 +441,11 @@ function toDurationNanoseconds(value: DurationInput): bigint {
 /**
  * Formats a fixed-width duration as an elapsed clock-time sequence.
  *
- * The result uses an hours, minutes and seconds representation with optional fractional seconds:
+ * The result uses a clock-style representation with optional fractional seconds:
  *
- * - HH:mm:ss
- * - HH:mm:ss.S
- * - HH:mm:ss.SS
- * - HH:mm:ss.SSS
+ * - auto (default): m:ss below one hour, h:mm:ss otherwise.
+ * - numeric: h:mm:ss, including zero hours.
+ * - 2-digit: hh:mm:ss, with at least two hour digits.
  *
  * Unlike ordinary clock-time formatting, hours are not limited to the range from 0 to 23. Long
  * durations therefore retain their complete elapsed hour count.
@@ -484,17 +453,15 @@ function toDurationNanoseconds(value: DurationInput): bigint {
  * Numeric digits and the fractional-second separator follow the configured locale and numbering
  * system.
  *
- * The colon separator and leading negative sign use a consistent clock-style representation
- * independently of the locale.
+ * The colon separator is consistent across locales. Negative durations use localized sign affixes.
  *
  * Fractional seconds are truncated rather than rounded. Submillisecond precision is discarded.
  *
  * @param value - A fixed-width duration.
- * @param options - Locale, numbering system, fractional precision
- * and hour-padding configuration.
+ * @param options - Locale, numbering system, fractional precision and hours display policy.
  * @returns The signed elapsed clock-time string.
- * @throws {RangeError} If fractionalDigits is invalid or the
- * duration cannot be represented as fixed elapsed time.
+ * @throws {RangeError} If fractionalDigits or hours is invalid, or the duration cannot be
+ * represented as fixed elapsed time.
  *
  * @example
  * ```typescript
@@ -503,7 +470,7 @@ function toDurationNanoseconds(value: DurationInput): bigint {
  *   minutes: 15,
  *   seconds: 30
  * });
- * // "02:15:30"
+ * // "2:15:30"
  * ```
  *
  * @example
@@ -520,24 +487,35 @@ function toDurationNanoseconds(value: DurationInput): bigint {
  * formatElapsedTime(3_723_456, {
  *   fractionalDigits: 3
  * });
- * // "01:02:03.456"
+ * // "1:02:03.456"
+ * ```
+ *
+ * @example
+ * ```typescript
+ * formatElapsedTime(125_000);
+ * // "2:05"
+ * formatElapsedTime(125_000, { hours: "numeric" });
+ * // "0:02:05"
+ * formatElapsedTime(125_000, { hours: "2-digit" });
+ * // "00:02:05"
  * ```
  */
-export function formatElapsedTime(
-  value: DurationInput,
-  options: ElapsedTimeOptions = {},
-): string {
+export function formatElapsedTime(value: DurationInput, options: ElapsedTimeOptions = {}): string {
   /*
-   * Validate the requested fractional-second precision.
+   * Validate the requested fractional-second precision and hours display policy.
    *
    * Elapsed clock formatting supports up to three decimal places, corresponding to millisecond
    * precision.
    */
 
   const digits = options.fractionalDigits ?? 0;
+  const hoursStyle = options.hours ?? "auto";
 
   if (![0, 1, 2, 3].includes(digits)) {
     throw new RangeError("fractionalDigits must be 0..3");
+  }
+  if (hoursStyle !== "auto" && hoursStyle !== "numeric" && hoursStyle !== "2-digit") {
+    throw new RangeError('hours must be "auto", "numeric" or "2-digit"');
   }
 
   /*
@@ -561,14 +539,8 @@ export function formatElapsedTime(
    */
 
   const hours = Number(truncated / BigInt(MILLISECONDS_PER_HOUR));
-  const minutes = Number(
-    (truncated % BigInt(MILLISECONDS_PER_HOUR)) /
-      BigInt(MILLISECONDS_PER_MINUTE),
-  );
-  const seconds = Number(
-    (truncated % BigInt(MILLISECONDS_PER_MINUTE)) /
-      BigInt(MILLISECONDS_PER_SECOND),
-  );
+  const minutes = Number((truncated % BigInt(MILLISECONDS_PER_HOUR)) / BigInt(MILLISECONDS_PER_MINUTE));
+  const seconds = Number((truncated % BigInt(MILLISECONDS_PER_MINUTE)) / BigInt(MILLISECONDS_PER_SECOND));
 
   /*
    * Localized numeric formatting
@@ -582,7 +554,7 @@ export function formatElapsedTime(
   const number = (n: number, width: number) =>
     numberFormatter(options, {
       minimumIntegerDigits: width,
-      useGrouping: false,
+      useGrouping: false
     }).format(n);
 
   /*
@@ -615,18 +587,18 @@ export function formatElapsedTime(
   /*
    * Assemble the final elapsed clock representation.
    *
-   * Minutes and seconds always contain at least two digits. Hours are padded unless padHours is
-   * explicitly disabled.
-   *
-   * Negative durations receive a single leading minus sign.
+   * Omit zero hours in auto mode and leave the leading minutes unpadded. Otherwise, pad minutes
+   * to two digits and hours according to the selected policy. Seconds always have two digits.
+   * Negative durations receive localized sign affixes.
    */
 
-  const text = `${number(hours, options.padHours === false ? 1 : 2)}:${number(minutes, 2)}:${number(seconds, 2)}${fraction}`;
-  const visibleMagnitude =
-    truncated / BigInt(MILLISECONDS_PER_SECOND / 10 ** digits);
-  return ns < 0n && visibleMagnitude !== 0n
-    ? withNegativeSign(text, options)
-    : text;
+  const includeHours = hoursStyle !== "auto" || hours > 0;
+  const fields = includeHours
+    ? [number(hours, hoursStyle === "2-digit" ? 2 : 1), number(minutes, 2), number(seconds, 2)]
+    : [number(minutes, 1), number(seconds, 2)];
+  const text = `${fields.join(":")}${fraction}`;
+  const visibleMagnitude = truncated / BigInt(MILLISECONDS_PER_SECOND / 10 ** digits);
+  return ns < 0n && visibleMagnitude !== 0n ? withNegativeSign(text, options) : text;
 }
 
 /**
@@ -673,17 +645,12 @@ export function formatElapsedTime(
  * // A localized representation of negative one hour
  * ```
  */
-export function formatCountdown(
-  target: InstantInput,
-  options: CountdownOptions = {},
-): string {
+export function formatCountdown(target: InstantInput, options: CountdownOptions = {}): string {
   /*
    * Calculate the signed difference between the target and reference instants in milliseconds.
    */
 
-  const diff =
-    toInstantMs(target) -
-    (options.now === undefined ? Date.now() : toInstantMs(options.now));
+  const diff = toInstantMs(target) - (options.now === undefined ? Date.now() : toInstantMs(options.now));
 
   /*
    * Apply the expired-deadline policy.
@@ -703,9 +670,7 @@ export function formatCountdown(
 
 /** Applies the locale's negative-number affixes, including directional marks. */
 function withNegativeSign(text: string, options: ElapsedTimeOptions): string {
-  const parts = numberFormatter(options, { useGrouping: false }).formatToParts(
-    -1,
-  );
+  const parts = numberFormatter(options, { useGrouping: false }).formatToParts(-1);
   const integer = parts.findIndex((part) => part.type === "integer");
   if (integer < 0) return `−${text}`;
   return (

@@ -114,8 +114,7 @@ export interface TemporalPlainTimeLike {
  *
  * Unlike an instant, a plain date-time does not identify a unique moment on the timeline.
  */
-export interface TemporalPlainDateTimeLike
-  extends TemporalPlainDateLike, TemporalPlainTimeLike {}
+export interface TemporalPlainDateTimeLike extends TemporalPlainDateLike, TemporalPlainTimeLike {}
 
 /**
  * Input representing an exact moment on the timeline.
@@ -139,12 +138,7 @@ export interface TemporalPlainDateTimeLike
  * - "2026-12-03T11:30:00Z"
  * - "2026-12-03T12:30:00+01:00"
  */
-export type InstantInput =
-  | Date
-  | number
-  | string
-  | TemporalInstantLike
-  | TemporalZonedDateTimeLike;
+export type InstantInput = Date | number | string | TemporalInstantLike | TemporalZonedDateTimeLike;
 
 /**
  * Input representing a calendar date or a date with a time component.
@@ -162,10 +156,7 @@ export type InstantInput =
  * - "2026-12-03T14:30:00Z"
  * - { year: 2026, month: 12, day: 3 }
  */
-export type DateInput =
-  | InstantInput
-  | TemporalPlainDateLike
-  | TemporalPlainDateTimeLike;
+export type DateInput = InstantInput | TemporalPlainDateLike | TemporalPlainDateTimeLike;
 
 /** Absolute or floating date-time; strings are validated at runtime. */
 export type DateTimeInput = InstantInput | TemporalPlainDateTimeLike;
@@ -192,10 +183,7 @@ export type DisplayStyle = "long" | "short" | "narrow";
  * - "2026-12-03T14:30:00"
  * - { hour: 14, minute: 30 }
  */
-export type TimeInput =
-  | InstantInput
-  | TemporalPlainTimeLike
-  | TemporalPlainDateTimeLike;
+export type TimeInput = InstantInput | TemporalPlainTimeLike | TemporalPlainDateTimeLike;
 
 /**
  * Supported duration units, from calendar years to nanoseconds.
@@ -311,9 +299,7 @@ export interface DateTimeTranslations {
  *
  * { "de-DE": { justNow: "Soeben" }, "en-GB": { justNow: "A moment ago" } }
  */
-export type TranslationCatalog = Readonly<
-  Record<string, Partial<DateTimeTranslations>>
->;
+export type TranslationCatalog = Readonly<Record<string, Partial<DateTimeTranslations>>>;
 
 /**
  * Common configuration shared by the library's formatting functions.
@@ -479,14 +465,7 @@ export interface RelativeThresholds {
  * Unlike duration units, relative-time units use singular names to match the native
  * Intl.RelativeTimeFormat API.
  */
-export type RelativeUnit =
-  | "second"
-  | "minute"
-  | "hour"
-  | "day"
-  | "week"
-  | "month"
-  | "year";
+export type RelativeUnit = "second" | "minute" | "hour" | "day" | "week" | "month" | "year";
 
 /**
  * Configuration for formatting elapsed time relative to a reference instant.
@@ -661,7 +640,7 @@ export interface DurationFormatOptions extends FormatOptions {
  * Unlike ordinary time-of-day formatting, elapsed-time formatting represents a duration and allows
  * hours to exceed 23.
  *
- * Typical representations include "02:15:00" and "125:30:45".
+ * Typical representations include "2:05", "2:15:00" and "125:30:45".
  */
 export interface ElapsedTimeOptions extends FormatOptions {
   /**
@@ -672,11 +651,15 @@ export interface ElapsedTimeOptions extends FormatOptions {
   fractionalDigits?: 0 | 1 | 2 | 3;
 
   /**
-   * Determines whether the hours component is padded to at least two digits.
+   * Controls the display of elapsed hours.
    *
-   * For example, one hour may be displayed as "01:00:00" or "1:00:00".
+   * - auto: Omits zero hours and uses unpadded leading minutes, for example "2:05".
+   * - numeric: Always displays unpadded hours, for example "0:02:05".
+   * - 2-digit: Always displays hours with at least two digits, for example "00:02:05".
+   *
+   * Defaults to "auto". Hours are never truncated to two digits.
    */
-  padHours?: boolean;
+  hours?: "auto" | "numeric" | "2-digit";
 }
 
 /**
@@ -731,13 +714,7 @@ export interface TimeZoneFormatOptions extends FormatOptions {
    *
    * Actual representations and abbreviations depend on the locale and runtime.
    */
-  style?:
-    | "long"
-    | "short"
-    | "longGeneric"
-    | "shortGeneric"
-    | "longOffset"
-    | "shortOffset";
+  style?: "long" | "short" | "longGeneric" | "shortGeneric" | "longOffset" | "shortOffset";
 }
 
 /**
@@ -914,11 +891,7 @@ export interface DateTimeFormatter {
    *
    * Shared date components are combined where supported by the locale and runtime.
    */
-  dateRange(
-    start: DateInput,
-    end: DateInput,
-    options?: DateFormatOptions,
-  ): string;
+  dateRange(start: DateInput, end: DateInput, options?: DateFormatOptions): string;
 
   /**
    * Formats a range between two clock times.
@@ -927,11 +900,7 @@ export interface DateTimeFormatter {
    *
    * Floating clock-time ranges may span midnight.
    */
-  timeRange(
-    start: TimeInput,
-    end: TimeInput,
-    options?: TimeFormatOptions,
-  ): string;
+  timeRange(start: TimeInput, end: TimeInput, options?: TimeFormatOptions): string;
 
   /**
    * Formats a range between two date-time values.
@@ -940,11 +909,7 @@ export interface DateTimeFormatter {
    *
    * Shared date and time components are combined where possible.
    */
-  dateTimeRange(
-    start: DateTimeInput,
-    end: DateTimeInput,
-    options?: DateTimeFormatOptions,
-  ): string;
+  dateTimeRange(start: DateTimeInput, end: DateTimeInput, options?: DateTimeFormatOptions): string;
 
   /**
    * Formats a duration using localized unit names.
@@ -956,7 +921,7 @@ export interface DateTimeFormatter {
   /**
    * Formats a duration as a clock-style elapsed-time sequence.
    *
-   * Example: "02:15:00".
+   * Examples: "2:05" and "2:15:00".
    *
    * Hours may exceed 23 because the value represents elapsed time rather than a time of day.
    */
@@ -1001,10 +966,7 @@ export interface DateTimeFormatter {
    *
    * For named time zones, the applicable offset is determined using the reference instant.
    */
-  utcOffset(
-    zoneOrMinutes?: string | number,
-    options?: UtcOffsetFormatOptions,
-  ): string;
+  utcOffset(zoneOrMinutes?: string | number, options?: UtcOffsetFormatOptions): string;
 
   /**
    * Formats the ISO calendar week and its associated week-year.
