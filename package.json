@@ -1,0 +1,73 @@
+{
+  "name": "@stuebersystems/graffiti-temporal-kit",
+  "version": "0.1.3",
+  "type": "module",
+  "description": "Small, framework-independent localized date, time and duration formatting utilities.",
+  "author": "STÜBER SYSTEMS GmbH",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/graffiti-ds/graffiti-temporal-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/graffiti-ds/graffiti-temporal-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/graffiti-ds/graffiti-temporal-kit/issues"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "files": [
+    "dist",
+    "src",
+    "scripts/build/clean.mjs",
+    "scripts/shared/project.mjs",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build/clean.mjs --build && tsc -p tsconfig.build.json",
+    "build:playground": "npm run build && node scripts/playground/build.mjs",
+    "check": "node scripts/release/prepare.mjs --check-only",
+    "clean": "node scripts/build/clean.mjs",
+    "playground": "npm run build:playground && node scripts/playground/serve.mjs",
+    "publish:internal": "node scripts/release/publish-internal.mjs",
+    "publish:public": "node scripts/release/publish-public.mjs",
+    "release:prepare": "node scripts/release/prepare.mjs",
+    "test": "npm run build && node scripts/test/library.mjs",
+    "test:browser": "npm run build:playground && playwright test",
+    "test:compiled": "node scripts/test/library.mjs",
+    "test:installed": "node scripts/test/installed.mjs",
+    "test:package": "node scripts/package/pack.mjs",
+    "test:release": "node --test \"tests/release/*.test.mjs\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@js-temporal/polyfill": "0.5.1",
+    "@playwright/test": "1.58.2",
+    "typescript": "6.0.3"
+  },
+  "keywords": [
+    "graffiti",
+    "datetime",
+    "intl",
+    "temporal",
+    "localization",
+    "formatting"
+  ]
+}

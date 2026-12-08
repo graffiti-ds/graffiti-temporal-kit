@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Graffiti.TemporalKit</title>
+  <link rel="stylesheet" href="./playground/style.css">
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <h1>Graffiti.TemporalKit</h1>
+      <p class="subtitle">
+        This is a playground for
+        <a href="https://github.com/graffiti-ds/graffiti-temporal-kit">Graffiti.TemporalKit</a>.
+        Try localized date, time and duration formatting directly in your browser.
+      </p>
+    </header>
+    <section class="card" aria-label="Formatting playground">
+      <form id="settings" novalidate>
+        <fieldset>
+          <legend>Localization</legend>
+          <div class="fields-two">
+            <div class="field"><label for="locale">Locale</label><select id="locale" name="locale">
+                <option value="current" selected>Current</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="en-US">English (US)</option>
+                <option value="de-DE">Deutsch</option>
+                <option value="fr-FR">Français</option>
+                <option value="es-ES">Español</option>
+                <option value="pt-PT">Português (Portugal)</option>
+                <option value="it-IT">Italiano</option>
+                <option value="nl-NL">Nederlands</option>
+                <option value="pl-PL">Polski</option>
+                <option value="cs-CZ">Čeština</option>
+                <option value="sv-SE">Svenska</option>
+                <option value="fi-FI">Suomi</option>
+                <option value="da-DK">Dansk</option>
+                <option value="nb-NO">Norsk bokmål</option>
+                <option value="tr-TR">Türkçe</option>
+                <option value="ru-RU">Русский</option>
+                <option value="uk-UA">Українська</option>
+                <option value="zh-CN">简体中文</option>
+                <option value="zh-TW">繁體中文</option>
+                <option value="ja-JP">日本語</option>
+                <option value="ar-EG">العربية</option>
+                <option value="hi-IN">हिन्दी</option>
+              </select></div>
+            <div class="field"><label for="timeZone">Time zone</label><select id="timeZone" name="timeZone">
+                <option>Europe/Berlin</option>
+                <option>UTC</option>
+                <option>Europe/London</option>
+                <option>America/New_York</option>
+                <option>America/Los_Angeles</option>
+                <option>Asia/Tokyo</option>
+                <option>Asia/Kolkata</option>
+                <option>Pacific/Auckland</option>
+              </select></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Values</legend>
+          <div class="fields-two">
+            <div class="field"><label for="value">Timestamp (ISO with offset)</label><input id="value" name="value"
+                type="text" spellcheck="false" value="2026-12-03T14:30:25+01:00"></div>
+            <div class="field"><label for="now">Reference time (ISO with offset)</label><input id="now" name="now"
+                type="text" spellcheck="false" value="2026-12-03T15:00:25+01:00"></div>
+          </div>
+          <div class="fields-two">
+            <div class="field"><label for="dateStart">Start date</label><input id="dateStart" name="dateStart"
+                type="date" value="2026-12-03"></div>
+            <div class="field"><label for="dateEnd">End date</label><input id="dateEnd" name="dateEnd" type="date"
+                value="2026-12-07"></div>
+          </div>
+          <div class="fields-two">
+            <div class="field"><label for="timeStart">Start time</label><input id="timeStart" name="timeStart"
+                type="time" value="08:00"></div>
+            <div class="field"><label for="timeEnd">End time</label><input id="timeEnd" name="timeEnd" type="time"
+                value="16:30"></div>
+          </div>
+          <div class="fields-two">
+            <div class="field"><label for="duration">Duration (milliseconds)</label><input id="duration" name="duration"
+                type="number" step="1" value="8100000"></div>
+            <div class="field"><label for="birth">Birth date</label><input id="birth" name="birth" type="date"
+                value="2000-12-03"></div>
+          </div>
+        </fieldset>
+        <details class="advanced">
+          <summary>Formatting options</summary>
+          <fieldset aria-label="Formatting options">
+            <div class="fields-two">
+              <div class="field"><label for="hourCycle">Hour cycle</label><select id="hourCycle" name="hourCycle">
+                  <option value="h23">24-hour (0–23)</option>
+                  <option value="h12">12-hour (1–12)</option>
+                  <option value="h24">24-hour (1–24)</option>
+                  <option value="h11">12-hour (0–11)</option>
+                </select></div>
+              <div class="field"><label for="dateStyle">Date style</label><select id="dateStyle" name="dateStyle">
+                  <option value="long">Long</option>
+                  <option value="full">Full</option>
+                  <option value="medium">Medium</option>
+                  <option value="short">Short</option>
+                </select></div>
+            </div>
+            <div class="fields-two">
+              <div class="field"><label for="relativeStyle">Relative style</label><select id="relativeStyle"
+                  name="relativeStyle">
+                  <option value="long">Long</option>
+                  <option value="short">Short</option>
+                  <option value="narrow">Narrow</option>
+                </select></div>
+              <div class="field"><label for="rounding">Rounding</label><select id="rounding" name="rounding">
+                  <option>round</option>
+                  <option>floor</option>
+                  <option>ceil</option>
+                  <option>trunc</option>
+                </select></div>
+            </div>
+            <div class="fields-two">
+              <div class="field"><label for="numeric">Relative wording</label><select id="numeric" name="numeric">
+                  <option value="always">Numeric</option>
+                  <option value="auto">Natural when valid</option>
+                </select></div>
+              <div class="field"><label for="durationStyle">Duration style</label><select id="durationStyle"
+                  name="durationStyle">
+                  <option value="long">Long</option>
+                  <option value="short">Short</option>
+                  <option value="narrow">Narrow</option>
+                </select></div>
+            </div>
+            <div class="fields-two">
+              <div class="field"><label for="maxUnits">Max duration units</label><select id="maxUnits" name="maxUnits">
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select></div>
+              <div class="field"><label for="elapsedHours">Elapsed hours</label><select id="elapsedHours"
+                  name="elapsedHours">
+                  <option value="auto">Auto</option>
+                  <option value="numeric">Numeric</option>
+                  <option value="2-digit">2-digit</option>
+                </select></div>
+            </div>
+          </fieldset>
+        </details>
+      </form>
+      <div class="actions">
+        <button type="button" class="primary" id="update" disabled>Format</button>
+        <button type="button" id="reset" disabled>Reset</button>
+      </div>
+      <section class="result-area" aria-labelledby="results-title">
+        <h2 id="results-title">Results</h2>
+        <p id="status" role="status">Loading formatter…</p>
+        <noscript>Enable JavaScript to use this playground.</noscript>
+        <div id="results" class="result-list"></div>
+      </section>
+    </section>
+    <details class="card diagnostics">
+      <summary>Runtime and locale capabilities</summary>
+      <pre id="capabilities"></pre>
+    </details>
+    <footer>
+      All formatting runs locally in your browser. No data is transmitted.
+    </footer>
+  </main>
+  <script type="module">
+    import("./playground/playground.js").catch(error => {
+      document.getElementById("status").textContent = `Unable to load playground: ${error.message}. Reload the page or check the browser console.`;
+      console.error(error);
+    });
+  </script>
+</body>
+
+</html>
