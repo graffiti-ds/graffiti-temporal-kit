@@ -16,7 +16,7 @@ variables:
   - name: "npm.version"
     value: "12"
   - name: "github.repository"
-    value: "https://github.com/graffiti-ds/graffiti.temporal-kit.git"
+    value: "https://github.com/graffiti-ds/graffiti-temporal-kit.git"
 
 stages:
   # Verify the source code and prepare branch-specific release artifacts.

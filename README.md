@@ -1,5 +1,5 @@
 [![npm](https://img.shields.io/npm/v/@stuebersystems/graffiti-temporal-kit.svg)](https://www.npmjs.com/package/@stuebersystems/graffiti-temporal-kit)
-![GitHub](https://img.shields.io/github/license/graffiti-ds/graffiti.temporal-kit)
+![GitHub](https://img.shields.io/github/license/graffiti-ds/graffiti-temporal-kit)
 
 # Graffiti.TemporalKit
 
